@@ -19,18 +19,26 @@ cache:
   redis_url: "redis://localhost:6379/0"
 load_test:
   requests: 100
+  concurrent_workers: 4
 
 # Chaos scenarios: each overrides provider fail_rate for targeted testing.
-# TODO(student): Add more scenarios or tweak these.
 scenarios:
   - name: primary_timeout_100
     description: "Primary provider fails 100% — all traffic should fallback"
     provider_overrides:
       primary: 1.0
+      backup: 0.0
   - name: primary_flaky_50
     description: "Primary provider fails 50% — circuit should oscillate"
     provider_overrides:
       primary: 0.5
   - name: all_healthy
     description: "Baseline — both providers healthy"
-    provider_overrides: {}
+    provider_overrides:
+      primary: 0.0
+      backup: 0.0
+  - name: both_providers_down
+    description: "Both providers fail — static fallback and circuit opens"
+    provider_overrides:
+      primary: 1.0
+      backup: 1.0

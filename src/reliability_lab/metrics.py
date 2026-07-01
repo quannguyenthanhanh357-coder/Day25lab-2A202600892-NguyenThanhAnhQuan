@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import csv
 import json
 from pathlib import Path
 from statistics import median
@@ -21,6 +22,9 @@ class RunMetrics(BaseModel):
     estimated_cost_saved: float = 0.0
     latencies_ms: list[float] = Field(default_factory=list)
     scenarios: dict[str, str] = Field(default_factory=dict)
+    scenario_details: dict[str, dict[str, object]] = Field(default_factory=dict)
+    cache_comparison: dict[str, object] = Field(default_factory=dict)
+    concurrent_workers: int = 1
 
     @property
     def availability(self) -> float:
@@ -57,6 +61,9 @@ class RunMetrics(BaseModel):
             "estimated_cost": round(self.estimated_cost, 6),
             "estimated_cost_saved": round(self.estimated_cost_saved, 6),
             "scenarios": self.scenarios,
+            "scenario_details": self.scenario_details,
+            "cache_comparison": self.cache_comparison,
+            "concurrent_workers": self.concurrent_workers,
         }
 
     def write_json(self, path: str | Path) -> None:
@@ -72,7 +79,33 @@ class RunMetrics(BaseModel):
         3. Write a single-row CSV with csv.DictWriter (import csv at top of file)
         4. Create parent directories if needed
         """
-        raise NotImplementedError("TODO: implement write_csv()")
+        report = self.to_report_dict()
+        scenarios = report.pop("scenarios", {})
+        scenario_details = report.pop("scenario_details", {})
+        cache_comparison = report.pop("cache_comparison", {})
+        row: dict[str, object] = dict(report)
+        if isinstance(scenarios, dict):
+            for name, status in scenarios.items():
+                row[f"scenario_{name}"] = status
+        if isinstance(scenario_details, dict):
+            for name, details in scenario_details.items():
+                if isinstance(details, dict):
+                    for key, value in details.items():
+                        row[f"scenario_{name}_{key}"] = value
+        if isinstance(cache_comparison, dict):
+            for section, values in cache_comparison.items():
+                if isinstance(values, dict):
+                    for key, value in values.items():
+                        row[f"cache_{section}_{key}"] = value
+                else:
+                    row[f"cache_{section}"] = values
+
+        path = Path(path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with path.open("w", newline="", encoding="utf-8") as handle:
+            writer = csv.DictWriter(handle, fieldnames=list(row.keys()))
+            writer.writeheader()
+            writer.writerow(row)
 
 
 def percentile(values: Iterable[float], q: float) -> float:

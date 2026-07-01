@@ -1,0 +1,75 @@
+{
+  "total_requests": 400,
+  "availability": 0.7475,
+  "error_rate": 0.2525,
+  "latency_p50_ms": 275.4,
+  "latency_p95_ms": 320.68,
+  "latency_p99_ms": 332.15,
+  "fallback_success_rate": 0.4128,
+  "cache_hit_rate": 0.4525,
+  "circuit_open_count": 5,
+  "recovery_time_ms": 2064.490795135498,
+  "estimated_cost": 0.053526,
+  "estimated_cost_saved": 0.181,
+  "scenarios": {
+    "primary_timeout_100": "pass",
+    "primary_flaky_50": "pass",
+    "all_healthy": "pass",
+    "both_providers_down": "pass"
+  },
+  "scenario_details": {
+    "primary_timeout_100": {
+      "availability": 1.0,
+      "fallback_success_rate": 1.0,
+      "cache_hit_rate": 0.61,
+      "circuit_open_count": 2,
+      "recovery_time_ms": null,
+      "static_fallbacks": 0,
+      "fallback_successes": 39
+    },
+    "primary_flaky_50": {
+      "availability": 0.99,
+      "fallback_success_rate": 0.9697,
+      "cache_hit_rate": 0.59,
+      "circuit_open_count": 1,
+      "recovery_time_ms": 2247.232675552368,
+      "static_fallbacks": 1,
+      "fallback_successes": 32
+    },
+    "all_healthy": {
+      "availability": 1.0,
+      "fallback_success_rate": 0.0,
+      "cache_hit_rate": 0.61,
+      "circuit_open_count": 0,
+      "recovery_time_ms": null,
+      "static_fallbacks": 0,
+      "fallback_successes": 0
+    },
+    "both_providers_down": {
+      "availability": 0.0,
+      "fallback_success_rate": 0.0,
+      "cache_hit_rate": 0.0,
+      "circuit_open_count": 2,
+      "recovery_time_ms": null,
+      "static_fallbacks": 100,
+      "fallback_successes": 0
+    }
+  },
+  "cache_comparison": {
+    "without_cache": {
+      "latency_p50_ms": 212.72,
+      "latency_p95_ms": 245.4,
+      "estimated_cost": 0.05905,
+      "cache_hit_rate": 0.0
+    },
+    "with_cache": {
+      "latency_p50_ms": 216.96,
+      "latency_p95_ms": 241.78,
+      "estimated_cost": 0.02712,
+      "cache_hit_rate": 0.51
+    },
+    "cost_delta": 0.03193,
+    "latency_p50_delta_ms": -4.24
+  },
+  "concurrent_workers": 4
+}
